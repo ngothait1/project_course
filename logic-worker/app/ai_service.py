@@ -6,17 +6,27 @@ log = logging.getLogger("ai_service")
 
 class AIService:
     def __init__(self):
-        self.client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+        api_key = os.getenv("OPENAI_API_KEY")
+        if not api_key:
+            log.warning("OPENAI_API_KEY not set - AI service will return mock responses")
+            self.client = None
+        else:
+            self.client = OpenAI(api_key=api_key)
 
     def generate_response(self, user_text: str) -> str:
         """Generate AI response using ChatGPT"""
         log.info(f"Generating AI response for user text")
 
-        try:
-            # Ensure user_text is not empty
-            if not user_text or not user_text.strip():
-                return "I received an empty message. Please provide a question or request for me to help with."
+        # Ensure user_text is not empty
+        if not user_text or not user_text.strip():
+            return "I received an empty message. Please provide a question or request for me to help with."
 
+        # If no OpenAI client, return mock response
+        if not self.client:
+            log.info("Returning mock response (no OpenAI API key)")
+            return f"Mock AI Response: You asked about '{user_text.strip()}'. This is a test response since no OpenAI API key is configured."
+
+        try:
             # Create system role and user message
             system_role = "You are a helpful assistant that provides clear, accurate, and useful responses to user questions and requests."
             user_message = f"Please help me with the following: {user_text.strip()}"

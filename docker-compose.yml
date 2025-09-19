@@ -34,8 +34,8 @@ services:
       dockerfile: api-server/Dockerfile
     container_name: api
     environment:
-      DB_URL: ${DB_URL}
-      KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS}
+      DB_URL: postgresql://postgres:postgres@postgres:5432/postgres
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
     depends_on:
       - postgres
       - kafka
@@ -48,12 +48,12 @@ services:
       dockerfile: logic-worker/Dockerfile
     container_name: logic-worker
     environment:
-      KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS}
-      KAFKA_GROUP_ID: logic-worker
-      API_BASE_URL: http://api:8000
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      DB_URL: postgresql://postgres:postgres@postgres:5432/postgres
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
     depends_on:
       - kafka
-      - api
+      - postgres
 
 
 volumes:
